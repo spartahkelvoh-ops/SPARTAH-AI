@@ -1,0 +1,23 @@
+name: Build APK
+on:
+  push:
+    branches: [ main ]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.22.0'
+          channel: 'stable'
+      - run: flutter create . --project-name spartah_ai --org com.spartah.ai
+      - run: cp lib/main.dart lib/main.dart.bak
+      - run: git checkout -- lib/main.dart || true
+      - run: cp lib/main.dart.bak lib/main.dart
+      - run: flutter pub get
+      - run: flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: spartah-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
